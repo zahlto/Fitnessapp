@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f8f7f4">
+<title>Sterk 26</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f8f7f4;
+  --bg1:#ffffff;
+  --bg2:#f0ede8;
+  --bg3:#e8e4de;
+  --border:#e2ddd8;
+  --border2:#d4cfc9;
+  --text:#1a1814;
+  --text2:#6b6560;
+  --text3:#a09b95;
+  --ink:#1a1814;
+  --blue:#2563eb;
+  --blue-l:#eff6ff;
+  --blue-b:#bfdbfe;
+  --coral:#e85d3a;
+  --coral-l:#fff4f1;
+  --coral-b:#fecaca;
+  --sage:#2d7a5a;
+  --sage-l:#f0fdf4;
+  --sage-b:#bbf7d0;
+  --amber:#c2710c;
+  --amber-l:#fffbeb;
+  --amber-b:#fde68a;
+  --nav:60px;
+  --safe:env(safe-area-inset-bottom,0px);
+  --r:16px;
+  --r-sm:10px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif}
+.app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;position:relative}
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:160px;display:none;-webkit-overflow-scrolling:touch;background:var(--bg)}
+.screen.active{display:block}
+.screen::-webkit-scrollbar{display:none}
+
+/* NAV */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(255,255,255,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;align-items:center;height:88px;padding-bottom:20px;z-index:100}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--text3);font-family:'Outfit',sans-serif;font-size:10px;font-weight:500;cursor:pointer;padding:8px 0;transition:color .2s}
+.nb.on{color:var(--blue)}
+.nb-icon{font-size:22px;line-height:1}
+
+/* TYPOGRAPHY */
+.serif{font-family:'Playfair Display',serif}
+.page-head{padding:24px 20px 12px}
+.page-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.page-sub{font-size:13px;color:var(--text2);margin-top:4px;font-weight:400}
+.sec-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);font-weight:600;padding:0 20px;margin:24px 0 10px}
+
+/* CARDS */
+.card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r)}
+.mx{margin:0 20px}
+.pill{display:inline-flex;align-items:center;font-size:11px;font-weight:600;letter-spacing:.03em;padding:4px 10px;border-radius:100px}
+.p-blue{background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-b)}
+.p-coral{background:var(--coral-l);color:var(--coral);border:1px solid var(--coral-b)}
+.p-sage{background:var(--sage-l);color:var(--sage);border:1px solid var(--sage-b)}
+.p-amber{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-b)}
+.p-gray{background:var(--bg2);color:var(--text3);border:1px solid var(--border)}
+
+/* BAR */
+.bar-track{height:6px;background:var(--bg2);border-radius:100px;overflow:hidden}
+.bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--blue),#60a5fa);transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+
+/* INPUTS */
+input,select{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:'Outfit',sans-serif;font-size:16px;padding:11px 14px;outline:none;-webkit-appearance:none;transition:border-color .18s;width:100%}
+input:focus,select:focus{border-color:var(--blue);background:#fff}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-inner-spin-button{display:none}
+.btn{background:var(--ink);color:#fff;border:none;border-radius:var(--r-sm);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;padding:12px 20px;cursor:pointer;transition:opacity .18s;white-space:nowrap}
+.btn:active{opacity:.8}
+.btn-outline{background:transparent;border:1.5px solid var(--border2);color:var(--text2);border-radius:var(--r-sm);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;padding:9px 16px;cursor:pointer}
+.btn-outline:active{background:var(--bg2)}
+.btn-sm{font-size:12px;padding:7px 14px;border-radius:8px}
+.btn-del{background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:4px 8px;line-height:1}
+
+/* ═══ HJEM ═══ */
+.greeting-bar{padding:20px 20px 0}
+.greeting-time{font-size:12px;color:var(--text3);font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.greeting-msg{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;line-height:1.2}
+
+.goal-card{margin:16px 20px 0;background:var(--ink);border-radius:var(--r);padding:20px;color:#fff;position:relative;overflow:hidden}
+.goal-card::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;background:radial-gradient(circle,rgba(255,255,255,.06),transparent 70%);pointer-events:none}
+.goal-lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:600;margin-bottom:8px}
+.goal-kg{font-family:'Playfair Display',serif;font-size:56px;font-weight:900;line-height:1;color:#fff}
+.goal-sub{font-size:13px;color:rgba(255,255,255,.6);margin-top:6px}
+.goal-bar-track{height:4px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden;margin-top:14px}
+.goal-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#60a5fa,#a5f3fc);transition:width .6s ease}
+.cd-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.cd-box{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 8px;text-align:center}
+.cd-n{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;line-height:1;color:#fff}
+.cd-l{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:3px}
+
+.wlog-card{margin:16px 20px 0;background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.wlog-row{display:flex;gap:8px;margin-bottom:8px}
+.wlog-row input{flex:1}
+.wlog-row input[type=date]{flex:.9;font-size:14px}
+.wlog-hint{font-size:11px;color:var(--text3)}
+
+.today-card{margin:0 20px;background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.today-top{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.today-top-name{font-weight:700;font-size:14px}
+.today-body{padding:16px}
+.today-workout{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:10px;line-height:1.2}
+.ex-prev-list{display:flex;flex-direction:column;gap:5px}
+.ex-prev-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);padding-bottom:5px;border-bottom:1px solid var(--border)}
+.ex-prev-row:last-child{border:none;padding-bottom:0}
+
+.week-strip{display:flex;gap:6px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.week-strip::-webkit-scrollbar{display:none}
+.wday{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg1);min-width:40px;cursor:pointer;transition:all .18s}
+.wday.today-d{border-color:var(--blue);background:var(--blue-l)}
+.wday.done-d{border-color:var(--sage);background:var(--sage-l)}
+.wday-lbl{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);font-weight:600}
+.wday.today-d .wday-lbl{color:var(--blue)}
+.wday.done-d .wday-lbl{color:var(--sage)}
+.wday-ico{font-size:18px}
+
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 20px}
+.s3{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.s3-val{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;line-height:1}
+.s3-lbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-top:4px}
+
+/* ═══ TRENING ═══ */
+.day-block{margin:0 20px;background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.day-block+.day-block{margin-top:8px}
+.day-hd{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;transition:background .15s}
+.day-hd:active{background:var(--bg2)}
+.day-hd-l{display:flex;flex-direction:column;gap:5px}
+.day-tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);font-weight:600}
+.day-nm{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;line-height:1.1}
+.day-hd-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.day-dur{font-size:12px;color:var(--text2)}
+.chev{font-size:13px;color:var(--text3);transition:transform .25s}
+.day-block.open .chev{transform:rotate(180deg)}
+.day-bd{display:none;border-top:1px solid var(--border);padding:14px 16px}
+.day-block.open .day-bd{display:block}
+
+.ex-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.ex-item:last-child{border:none;padding-bottom:0}
+.ex-nm{font-size:14px;font-weight:600;margin-bottom:2px}
+.ex-sets{font-size:13px;color:var(--blue);font-weight:500;margin-bottom:3px}
+.ex-tip{font-size:12px;color:var(--text2);line-height:1.5}
+.ex-prev{font-size:11px;color:var(--text3);margin-top:5px}
+.ex-prev strong{color:var(--amber)}
+.log-btn{margin-top:7px;font-size:11px;color:var(--blue);background:var(--blue-l);border:1px solid var(--blue-b);border-radius:7px;padding:5px 12px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600}
+.lift-form{display:none;margin-top:10px;background:var(--bg2);border-radius:var(--r-sm);padding:12px}
+.lift-form.open{display:block}
+.lift-form-title{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);font-weight:600;margin-bottom:10px}
+.lift-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:end;margin-bottom:8px}
+.lift-row input{font-size:15px;padding:9px 12px}
+.lift-row label{font-size:10px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:4px}
+.set-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.set-row{display:flex;justify-content:space-between;align-items:center;background:var(--bg1);border-radius:8px;padding:6px 12px;font-size:13px}
+.set-row strong{color:var(--text);font-weight:600}
+.set-row span{color:var(--text2)}
+
+.iv-blocks{display:flex;height:32px;gap:2px;border-radius:8px;overflow:hidden;margin:10px 0}
+.iv-b{display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;letter-spacing:.05em;border-radius:3px}
+
+/* ═══ KOSTHOLD ═══ */
+.day-tabs{display:flex;gap:5px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.day-tabs::-webkit-scrollbar{display:none}
+.dtab{flex-shrink:0;padding:8px 10px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--bg1);color:var(--text3);font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .18s;min-width:40px}
+.dtab.sel{border-color:var(--blue);background:var(--blue-l);color:var(--blue)}
+.dtab span{font-size:9px;opacity:.7}
+
+.macro-card{margin:0 20px;background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.macro-segs{display:flex;height:10px;border-radius:100px;overflow:hidden;gap:2px;margin:10px 0}
+.macro-segs div{border-radius:4px}
+.macro-nums{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px}
+.macro-leg{display:flex;gap:14px;margin-top:6px}
+.ml-i{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.ml-dot{width:9px;height:9px;border-radius:3px}
+
+.meal-card{margin:0 20px 8px;background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.meal-hd{padding:13px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:background .15s}
+.meal-hd:active{background:var(--bg2)}
+.meal-block.open .meal-hd{background:var(--bg2)}
+.meal-time{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.05em;min-width:40px}
+.meal-info{flex:1}
+.meal-nm{font-size:14px;font-weight:600}
+.meal-mac{font-size:11px;color:var(--text3);margin-top:1px}
+.meal-kcal{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--blue)}
+.meal-body{display:none;border-top:1px solid var(--border);padding:14px 16px}
+.meal-block.open .meal-body{display:block}
+.meal-desc{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:12px}
+.meal-macros-row{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
+.mm{flex:1;text-align:center;padding:8px 4px;border-right:1px solid var(--border)}
+.mm:last-child{border:none}
+.mm-val{font-size:14px;font-weight:700}
+.mm-lbl{font-size:9px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-top:1px}
+
+.tips-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 20px}
+.tip-c{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.tip-ico{font-size:22px;margin-bottom:6px}
+.tip-t{font-size:12px;font-weight:600;margin-bottom:3px}
+.tip-d{font-size:11px;color:var(--text2);line-height:1.5}
+
+/* ═══ PROGRESJON ═══ */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 20px}
+.sg{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.sg-val{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;line-height:1}
+.sg-val.blue{color:var(--blue)}
+.sg-lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-top:5px}
+.sg-sub{font-size:11px;color:var(--text2);margin-top:2px}
+
+.chart-wrap{position:relative;height:200px}
+
+.log-row{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;display:flex;justify-content:space-between;align-items:center}
+.log-row+.log-row{margin-top:6px}
+.lr-date{font-size:12px;color:var(--text2)}
+.lr-w{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;line-height:1}
+.lr-delta{font-size:12px;font-weight:600}
+.delta-dn{color:var(--sage)}
+.delta-up{color:var(--coral)}
+
+.ms-row{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;display:flex;justify-content:space-between;align-items:center}
+.ms-row+.ms-row{margin-top:6px}
+.ms-row.hit{border-color:var(--sage-b);background:var(--sage-l)}
+.ms-wk{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);font-weight:600}
+.ms-kg{font-size:15px;font-weight:600;margin-top:2px}
+.ms-desc{font-size:11px;color:var(--text2);margin-top:1px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="screens">
+
+<!-- HJEM -->
+<div class="screen active" id="s-hjem">
+  <div class="greeting-bar">
+    <div class="greeting-time" id="g-time">—</div>
+    <div class="greeting-msg serif" id="g-msg">—</div>
+  </div>
+
+  <div class="goal-card">
+    <div class="goal-lbl">Nåværende vekt · Mål 3. juli 2026</div>
+    <div class="goal-kg" id="h-cw">111,0 kg</div>
+    <div class="goal-sub">→ 95 kg &nbsp;·&nbsp; <span id="h-left">16,0</span> kg igjen</div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.4);margin-top:10px;margin-bottom:4px">
+      <span>111 kg</span><span id="h-pct">0%</span><span>95 kg</span>
+    </div>
+    <div class="goal-bar-track"><div class="goal-bar-fill" id="h-bar" style="width:0%"></div></div>
+    <div class="cd-row">
+      <div class="cd-box"><div class="cd-n" id="cd-d">—</div><div class="cd-l">dager</div></div>
+      <div class="cd-box"><div class="cd-n" id="cd-h">—</div><div class="cd-l">timer</div></div>
+      <div class="cd-box"><div class="cd-n" id="cd-m">—</div><div class="cd-l">min</div></div>
+    </div>
+  </div>
+
+  <div class="sec-label">LOGG VEKT</div>
+  <div class="wlog-card">
+    <div class="wlog-row">
+      <input type="number" id="wi" placeholder="kg" step="0.1" min="80" max="130" inputmode="decimal">
+      <input type="date" id="di">
+      <button class="btn" onclick="logW()" style="white-space:nowrap">Legg til</button>
+    </div>
+    <div class="wlog-hint">Morgen, etter toalett, samme tid hver dag</div>
+  </div>
+
+  <div class="sec-label">I DAG</div>
+  <div class="today-card" id="today-card"></div>
+
+  <div class="sec-label">UKEN</div>
+  <div class="week-strip" id="week-strip"></div>
+
+  <div class="sec-label">NØKKELTALL</div>
+  <div class="stat3">
+    <div class="s3"><div class="s3-val serif" id="qs-w">111</div><div class="s3-lbl">kg nå</div></div>
+    <div class="s3"><div class="s3-val serif" id="qs-l">16</div><div class="s3-lbl">kg igjen</div></div>
+    <div class="s3"><div class="s3-val serif">2400</div><div class="s3-lbl">kcal/dag</div></div>
+  </div>
+</div>
+
+<!-- TRENING -->
+<div class="screen" id="s-trening">
+  <div class="page-head">
+    <div class="page-title">Trening</div>
+    <div class="page-sub">Klikk dag · logg løft · se forrige</div>
+  </div>
+  <div class="sec-label">UKENS PROGRAM</div>
+  <div id="workout-list" style="padding:0 20px;display:flex;flex-direction:column;gap:8px"></div>
+  <div class="sec-label">INTERVALL – ONSDAG</div>
+  <div class="card mx" style="padding:16px">
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px">6 × 3 min hardt + 90 sek pause</div>
+    <div class="iv-blocks" id="iv-blocks"></div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.7">
+      <span style="color:var(--coral)">■</span> Oppvarming 10 min &nbsp;
+      <span style="color:var(--amber)">■</span> Hard 85–90% &nbsp;
+      <span style="color:var(--text3)">■</span> Pause<br>
+      Nedkjøling 10 min · Totalt ~50 min
+    </div>
+  </div>
+  <div class="sec-label">LANGTUR – LØRDAG</div>
+  <div class="card mx" style="padding:16px" id="lt-card"></div>
+</div>
+
+<!-- KOSTHOLD -->
+<div class="screen" id="s-kosthold">
+  <div class="page-head">
+    <div class="page-title">Kosthold</div>
+    <div class="page-sub">Roterende 4-ukersplan · klikk for detaljer</div>
+  </div>
+  <div class="sec-label">VELG DAG</div>
+  <div class="day-tabs" id="day-tabs"></div>
+  <div class="sec-label" id="k-day-label">—</div>
+  <div class="macro-card mx" style="margin-top:0;margin-bottom:10px">
+    <div class="macro-nums">
+      <span id="mb-p">P: —</span><span id="mb-k">K: —</span><span id="mb-f">F: —</span>
+      <span id="mb-kcal" style="color:var(--blue);font-weight:600">— kcal</span>
+    </div>
+    <div class="macro-segs">
+      <div id="ms-p" style="background:#2563eb"></div>
+      <div id="ms-k" style="background:#c2710c"></div>
+      <div id="ms-f" style="background:#2d7a5a"></div>
+    </div>
+    <div class="macro-leg">
+      <div class="ml-i"><div class="ml-dot" style="background:#2563eb"></div>Protein</div>
+      <div class="ml-i"><div class="ml-dot" style="background:#c2710c"></div>Karbo</div>
+      <div class="ml-i"><div class="ml-dot" style="background:#2d7a5a"></div>Fett</div>
+    </div>
+  </div>
+  <div id="meal-list"></div>
+  <div class="sec-label">SMARTE VALG</div>
+  <div class="tips-grid" id="tips-grid"></div>
+</div>
+
+<!-- PROGRESJON -->
+<div class="screen" id="s-progresjon">
+  <div class="page-head">
+    <div class="page-title">Progresjon</div>
+    <div class="page-sub">Vekt · delmål · historikk</div>
+  </div>
+  <div class="sec-label">STATISTIKK</div>
+  <div class="stat-grid">
+    <div class="sg"><div class="sg-val blue" id="pg-cw">111,0</div><div class="sg-lbl">kg nå</div></div>
+    <div class="sg"><div class="sg-val blue" id="pg-lost">0,0</div><div class="sg-lbl">kg tapt</div></div>
+    <div class="sg"><div class="sg-val" id="pg-left">16,0</div><div class="sg-lbl">kg igjen</div><div class="sg-sub">til 95 kg</div></div>
+    <div class="sg"><div class="sg-val" id="pg-pace">—</div><div class="sg-lbl">kg/uke</div><div class="sg-sub">tempo</div></div>
+  </div>
+  <div class="sec-label">VEKTKURVE</div>
+  <div class="card mx" style="padding:14px">
+    <div class="chart-wrap"><canvas id="wChart"></canvas></div>
+    <div style="display:flex;gap:16px;margin-top:10px">
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><div style="width:14px;height:2.5px;background:var(--blue);border-radius:2px"></div>Din vekt</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><div style="width:14px;height:2px;background:var(--text3);border-radius:2px"></div>Målkurve</div>
+    </div>
+  </div>
+  <div class="sec-label">UKENTLIGE DELMÅL</div>
+  <div id="milestone-list" style="padding:0 20px;display:flex;flex-direction:column;gap:6px"></div>
+  <div class="sec-label">LOGGHISTORIKK</div>
+  <div id="log-list" style="padding:0 20px;display:flex;flex-direction:column;gap:6px"></div>
+  <div style="padding:20px">
+    <button class="btn-outline" onclick="clearLog()" style="width:100%;font-size:12px">Slett all vektlogg</button>
+  </div>
+</div>
+
+</div><!-- /screens -->
+
+<nav>
+  <button class="nb on" onclick="go('hjem',this)"><div class="nb-icon">🏠</div>Hjem</button>
+  <button class="nb" onclick="go('trening',this)"><div class="nb-icon">💪</div>Trening</button>
+  <button class="nb" onclick="go('kosthold',this)"><div class="nb-icon">🥗</div>Kosthold</button>
+  <button class="nb" onclick="go('progresjon',this)"><div class="nb-icon">📈</div>Progresjon</button>
+</nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ═══════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════
+const GOAL=95,START=111;
+const DEADLINE=new Date('2026-07-03T23:59:59');
+const START_DATE=new Date('2026-05-08T00:00:00');
+const TOTAL_DAYS=Math.ceil((DEADLINE-START_DATE)/86400000);
+const DAILY=(START-GOAL)/TOTAL_DAYS;
+const DAYS=['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'];
+const SHORT={mandag:'Ma',tirsdag:'Ti',onsdag:'On',torsdag:'To',fredag:'Fr',lørdag:'Lø',søndag:'Sø'};
+const TRAIN=['mandag','onsdag','fredag','lørdag'];
+const DTYPE={mandag:'Styrke',tirsdag:'Hvile',onsdag:'Intervall',torsdag:'Hvile',fredag:'Styrke',lørdag:'Langtur',søndag:'Hvile'};
+const DPILL={mandag:'p-blue',tirsdag:'p-gray',onsdag:'p-coral',torsdag:'p-gray',fredag:'p-blue',lørdag:'p-amber',søndag:'p-gray'};
+const ICONS={mandag:'💪',tirsdag:'😴',onsdag:'🏃',torsdag:'😴',fredag:'🦵',lørdag:'🌿',søndag:'😴'};
+
+// ═══════════════════════════════════
+// WORKOUTS
+// ═══════════════════════════════════
+const WO={
+  mandag:{name:'Styrke — Overkropp',dur:'~60 min',pill:'p-blue',ex:[
+    {id:'benkp',name:'Benkpress (stang)',sets:'4 × 8–10',tip:'Kontroller ned 3 sek. Lett innsving, føtter i gulvet. 90 sek pause.'},
+    {id:'roing',name:'Sittende kabelroing',sets:'4 × 10–12',tip:'Klem skulderbladene. Ikke sving med overkropp.'},
+    {id:'skuld',name:'Skulderpressing (håndvekter)',sets:'3 × 10–12',tip:'Ryggstøtte, fullt strekk over hode.'},
+    {id:'latpd',name:'Lat pulldown (bredt grep)',sets:'3 × 10–12',tip:'Albuen ned og bak. Len deg lett bakover.'},
+    {id:'flyes',name:'Kabelflyes / pec-deck',sets:'3 × 12–15',tip:'Let vekt, full strekk. Finishøvelse.'},
+    {id:'tri',name:'Triceps pushdown (tau)',sets:'3 × 12–15',tip:'Overarmen stille. Kun underarm.'},
+    {id:'bic',name:'Hammercurl',sets:'3 × 12',tip:'Nøytralgrep. Fullt strekk i bunnen.'},
+  ]},
+  tirsdag:{name:'Hvile',dur:'—',pill:'p-gray',ex:[
+    {id:'ti1',name:'Lett gange (valgfritt)',sets:'20–30 min',tip:'Holder kroppen i gang uten å belaste.'},
+    {id:'ti2',name:'Skumrulling',sets:'10–15 min',tip:'Lår, seter, korsrygg, legg.'},
+  ]},
+  onsdag:{name:'Intervallløping',dur:'~50 min',pill:'p-coral',ex:[
+    {id:'on1',name:'Oppvarming',sets:'10 min',tip:'Lett jogg. Puls til ~130 bpm.'},
+    {id:'on2',name:'6 × 3 min hardt',sets:'85–90% makspuls',tip:'Tungt men kontrollerbart. Alle 6 drag.'},
+    {id:'on3',name:'90 sek pause × 6',sets:'mellom drag',tip:'Lett gange. Puls ned til ~130.'},
+    {id:'on4',name:'Nedkjøling',sets:'10 min',tip:'Tøy legg, lår, hoftefleksorer.'},
+  ]},
+  torsdag:{name:'Hvile',dur:'—',pill:'p-gray',ex:[
+    {id:'to1',name:'Lett gange (valgfritt)',sets:'20–30 min',tip:'Aktiv restitusjon.'},
+    {id:'to2',name:'Skumrulling',sets:'10–15 min',tip:'Fokus på underkropp.'},
+  ]},
+  fredag:{name:'Styrke — Underkropp',dur:'~65 min',pill:'p-blue',ex:[
+    {id:'kneboy',name:'Knebøy (stang)',sets:'4 × 8–10',tip:'Under parallelt. Bryst opp, knær ut. 2 min pause.'},
+    {id:'rdl',name:'Rumensk markløft',sets:'4 × 10',tip:'Hip-hinge, rett rygg. Strekk i bakside lår.'},
+    {id:'bulg',name:'Bulgarsk ettbeinssquat',sets:'3 × 10/ben',tip:'Bak fot på benk, overkropp oppreist.'},
+    {id:'beinp',name:'Beinpress',sets:'3 × 12',tip:'Ikke lås knær. Variér fotstilling.'},
+    {id:'tahev',name:'Stående tåhev',sets:'4 × 20',tip:'Full amplitude. Helt opp, fullt strekk ned.'},
+    {id:'sete',name:'Setemaskin',sets:'3 × 15',tip:'Isolér sete, ikke korsrygg.'},
+    {id:'planke',name:'Planke',sets:'3 × 45 sek',tip:'Rett linje hode–hæl. Press navlen inn.'},
+  ]},
+  lørdag:{name:'Rolig Langtur',dur:'60–90 min',pill:'p-amber',ex:[
+    {id:'lo1',name:'Uke 1–2 · Jogg/gange',sets:'~55 min',tip:'5 min jogg, 2 min gange. Gjenta.'},
+    {id:'lo2',name:'Uke 3–4 · Jogg',sets:'45–60 min',tip:'Samtaletempo. 60–65% makspuls.'},
+    {id:'lo3',name:'Uke 5–6 · Langtur',sets:'60–75 min',tip:'Bygg varighet, ikke fart.'},
+    {id:'lo4',name:'Uke 7–8 · Peak + taper',sets:'75→40 min',tip:'Topp uke 7. Forkort siste uke.'},
+  ]},
+  søndag:{name:'Hvile',dur:'—',pill:'p-gray',ex:[
+    {id:'so1',name:'Full hvile',sets:'—',tip:'Restitusjon er der styrken bygges.'},
+  ]},
+};
+const LOGGABLE=['benkp','roing','skuld','latpd','flyes','tri','bic','kneboy','rdl','bulg','beinp','tahev','sete'];
+
+// ═══════════════════════════════════
+// 4-WEEK ROTATING MEALS
+// ═══════════════════════════════════
+const BUFFET={time:'12:00',name:'Lunsj – buffet',desc:'<strong>Bygg smart:</strong> ½ tallerken grønnsaker · ¼ protein (kjøtt/fisk/egg) · ¼ karbo (ris/pasta/potet). Unngå krembaserte sauser. Vann fremfor juice.',kcal:550,p:40,k:44,f:16};
+const KV1={time:'21:00',name:'Kveldsmat',desc:'250g kesam, 1 ts chiafrø, kanel. Kaseinprotein over natten.',kcal:200,p:28,k:12,f:5};
+const KV2={time:'21:00',name:'Kveldsmat',desc:'250g cottage cheese, 20g valnøtter, kanel.',kcal:240,p:26,k:8,f:14};
+const FR1={time:'07:00',name:'Frokost',desc:'80g havregrøt, 2 dl bær, 200g gresk yoghurt (0%), 2 hardkokte egg. Kaffe.',kcal:580,p:40,k:60,f:16};
+const FR2={time:'07:00',name:'Frokost',desc:'3 egg (scrambled), 2 skiver rugbrød, ½ avokado, tomat. Kaffe.',kcal:510,p:28,k:36,f:26};
+const FR3={time:'07:00',name:'Frokost',desc:'2 skiver rugbrød med makrell i tomat, agurk, tomat. Kaffe.',kcal:460,p:32,k:38,f:14};
+const FR4={time:'07:00',name:'Frokost',desc:'Smoothie: banan, 200g gresk yoghurt, 30g proteinpulver, 1 neve spinat, 2 dl melk.',kcal:490,p:38,k:54,f:10};
+
+// 4 ukers roterende menyplan per dag
+const MEAL_PLANS={
+  mandag:[
+    [FR1,{time:'10:00',name:'Pre-workout snack',desc:'1 banan + 30g proteinpulver i vann.',kcal:230,p:26,k:32,f:2},BUFFET,{time:'15:30',name:'Snack',desc:'200g cottage cheese, 25g mandler, 1 eple.',kcal:285,p:28,k:20,f:12},{time:'18:30',name:'Middag – laks & søtpotet',desc:'180g laks (ovn, sitron og dill), 200g søtpotet, 150g asparges.',kcal:520,p:38,k:36,f:22},KV1],
+    [FR2,{time:'10:00',name:'Pre-workout snack',desc:'2 riskaker med peanøttsmør + 1 banan.',kcal:290,p:10,k:40,f:10},BUFFET,{time:'15:30',name:'Snack',desc:'200g gresk yoghurt + 20g valnøtter + bær.',kcal:260,p:20,k:18,f:12},{time:'18:30',name:'Middag – kyllingwok',desc:'200g kyllingbryst i strimler, paprika, brokkoli, eggnudler, sesamolje.',kcal:540,p:46,k:48,f:12},KV2],
+    [FR3,{time:'10:00',name:'Pre-workout snack',desc:'Banan + 30g proteinpulver.',kcal:230,p:26,k:32,f:2},BUFFET,{time:'15:30',name:'Snack',desc:'2 hardkokte egg + agurk + 1 neve nøtter.',kcal:240,p:18,k:6,f:16},{time:'18:30',name:'Middag – biff & rotgrønnsaker',desc:'180g flatbiff (grillet), ovnsbakt gulrot, pastinakk og løk, 100g søtpotet.',kcal:530,p:42,k:36,f:16},KV1],
+    [FR4,{time:'10:00',name:'Pre-workout snack',desc:'1 banan + 30g proteinpulver.',kcal:230,p:26,k:32,f:2},BUFFET,{time:'15:30',name:'Snack',desc:'200g cottage cheese + blåbær + 1 ts honning.',kcal:230,p:26,k:22,f:4},{time:'18:30',name:'Middag – lammekjøttboller',desc:'150g lammekjøttboller (ovn), gresk salat med fetaost, olivenolje og pitabrød.',kcal:560,p:40,k:42,f:20},KV2],
+  ],
+  tirsdag:[
+    [FR2,BUFFET,{time:'15:00',name:'Snack',desc:'1 eple + 30g mørk sjokolade (70%+).',kcal:200,p:4,k:28,f:10},{time:'18:30',name:'Middag – ovnsbakt torsk',desc:'200g torsk, sitron og urter, 200g blomkål, 100g quinoa.',kcal:460,p:48,k:28,f:12},{time:'21:00',name:'Kveldsmat',desc:'250g kesam, 25g cashewnøtter.',kcal:290,p:26,k:12,f:14}],
+    [FR3,BUFFET,{time:'15:00',name:'Snack',desc:'200g gresk yoghurt + bær.',kcal:200,p:18,k:20,f:4},{time:'18:30',name:'Middag – pasta primavera',desc:'120g fullkornspasta, zucchini, paprika, kirsebærtomat, hvitløk, olivenolje, parmesan.',kcal:480,p:18,k:64,f:16},{time:'21:00',name:'Kveldsmat',desc:'250g cottage cheese + kanel.',kcal:180,p:26,k:8,f:4}],
+    [FR1,BUFFET,{time:'15:00',name:'Snack',desc:'2 riskaker + avokado.',kcal:180,p:3,k:22,f:9},{time:'18:30',name:'Middag – kyllingsuppe',desc:'200g kyllingbryst, gulrot, selleri, løk, nudler, buljong. Hjemmelaget og mettende.',kcal:440,p:42,k:36,f:10},{time:'21:00',name:'Kveldsmat',desc:'250g kesam + 20g valnøtter.',kcal:260,p:26,k:8,f:14}],
+    [FR4,BUFFET,{time:'15:00',name:'Snack',desc:'1 appelsin + 30g mandler.',kcal:210,p:6,k:22,f:12},{time:'18:30',name:'Middag – omelett',desc:'4 egg, spinat, paprika, 30g fetaost, soppblanding. Stort og mettende.',kcal:420,p:32,k:10,f:28},{time:'21:00',name:'Kveldsmat',desc:'250g kesam + kanel + 1 ts honning.',kcal:200,p:28,k:14,f:4}],
+  ],
+  onsdag:[
+    [FR1,{time:'10:00',name:'Pre-workout snack',desc:'2 riskaker + peanøttsmør + banan.',kcal:290,p:10,k:40,f:10},BUFFET,{time:'15:30',name:'Snack',desc:'200g gresk yoghurt + 20g valnøtter.',kcal:240,p:20,k:14,f:12},{time:'18:30',name:'Middag – laks & quinoa',desc:'180g laks (pannestekt), 100g quinoa, ruccola, agurk, sitronvinaigrette.',kcal:520,p:42,k:36,f:20},KV2],
+    [FR3,{time:'10:00',name:'Pre-workout snack',desc:'Banan + 30g proteinpulver.',kcal:230,p:26,k:32,f:2},BUFFET,{time:'15:30',name:'Snack',desc:'250g cottage cheese + bær.',kcal:200,p:26,k:14,f:4},{time:'18:30',name:'Middag – kylling & søtpotet',desc:'200g kyllingbryst (ovn, hvitløk og rosmarin), 200g søtpotet, dampet brokkoli.',kcal:520,p:48,k:38,f:10},KV1],
+    [FR2,{time:'10:00',name:'Pre-workout snack',desc:'1 banan + 30g proteinpulver.',kcal:230,p:26,k:32,f:2},BUFFET,{time:'15:30',name:'Snack',desc:'2 hardkokte egg + agurk.',kcal:160,p:14,k:4,f:10},{time:'18:30',name:'Middag – tunfistsalat (varm)',desc:'150g tunfisk (boks), kirsebærtomat, rødløk, kapris, pasta, olivenolje.',kcal:480,p:40,k:44,f:12},KV2],
+    [FR4,{time:'10:00',name:'Pre-workout snack',desc:'2 riskaker + avokado.',kcal:180,p:3,k:22,f:9},BUFFET,{time:'15:30',name:'Snack',desc:'200g gresk yoghurt + 30g proteinpulver.',kcal:250,p:36,k:14,f:4},{time:'18:30',name:'Middag – wok med reker',desc:'200g reker, paprika, sukkererter, ingefær, hvitløk, sesamolje, 120g jasminris.',kcal:490,p:36,k:52,f:12},KV1],
+  ],
+  torsdag:[
+    [FR2,BUFFET,{time:'15:00',name:'Snack',desc:'30g nøttemiks + 1 pære.',kcal:220,p:6,k:24,f:12},{time:'18:30',name:'Middag – kjøttdeig & grønnsaker',desc:'150g magert kjøttdeig, paprika, zucchini, løk, hermetisk tomat, 100g ris.',kcal:500,p:38,k:44,f:14},KV2],
+    [FR1,BUFFET,{time:'15:00',name:'Snack',desc:'200g cottage cheese + eple.',kcal:220,p:26,k:18,f:4},{time:'18:30',name:'Middag – ovnsbakt kylling',desc:'200g kyllinglår (ovn, paprika og oregano), ovnsbakt zucchini og tomat, 100g couscous.',kcal:510,p:44,k:36,f:14},KV1],
+    [FR4,BUFFET,{time:'15:00',name:'Snack',desc:'1 banan + 25g mandler.',kcal:220,p:6,k:28,f:10},{time:'18:30',name:'Middag – fiskesuppe',desc:'150g torsk, 150g laks, gulrot, purre, selleri, fløte (lett), 2 skiver brød.',kcal:490,p:40,k:34,f:16},KV2],
+    [FR3,BUFFET,{time:'15:00',name:'Snack',desc:'200g gresk yoghurt + bær.',kcal:200,p:18,k:20,f:4},{time:'18:30',name:'Middag – tacoskål',desc:'150g kyllingkjøttdeig med tacokrydder, salat, tomat, rødløk, rømme (lett), tortillachips.',kcal:520,p:36,k:46,f:16},KV1],
+  ],
+  fredag:[
+    [FR1,{time:'10:00',name:'Pre-workout snack',desc:'1 banan + 30g proteinpulver.',kcal:230,p:26,k:32,f:2},BUFFET,{time:'15:30',name:'Snack',desc:'250g cottage cheese + blåbær + honning.',kcal:230,p:26,k:22,f:4},{time:'18:30',name:'Middag – lammegryte',desc:'150g lam, gulrot, løk, hermetisk tomat, røde linser. Langkokt og mettende.',kcal:560,p:42,k:40,f:18},KV1],
+    [FR3,{time:'10:00',name:'Pre-workout snack',desc:'2 riskaker + peanøttsmør.',kcal:200,p:6,k:26,f:8},BUFFET,{time:'15:30',name:'Snack',desc:'200g gresk yoghurt + 20g valnøtter.',kcal:240,p:20,k:14,f:12},{time:'18:30',name:'Middag – ovnsbakt sei',desc:'200g sei (ovn, sitron og persille), 200g brokkoli, 120g fullkornspasta med pesto.',kcal:500,p:46,k:40,f:14},KV2],
+    [FR2,{time:'10:00',name:'Pre-workout snack',desc:'Banan + 30g proteinpulver.',kcal:230,p:26,k:32,f:2},BUFFET,{time:'15:30',name:'Snack',desc:'2 hardkokte egg + agurk + 1 neve cashew.',kcal:250,p:18,k:8,f:16},{time:'18:30',name:'Middag – kylling tikka masala',desc:'200g kyllingbryst i tikka masala-saus (lett), 150g basmatiris, 100g dampet spinat.',kcal:550,p:46,k:52,f:12},KV1],
+    [FR4,{time:'10:00',name:'Pre-workout snack',desc:'1 banan + 30g proteinpulver.',kcal:230,p:26,k:32,f:2},BUFFET,{time:'15:30',name:'Snack',desc:'200g cottage cheese + 1 pære.',kcal:200,p:24,k:20,f:4},{time:'18:30',name:'Middag – biff med sopp',desc:'180g indrefilet, soppsaus (lite fløte), dampet brokkoli og blomkål, 100g potet.',kcal:540,p:44,k:30,f:22},KV2],
+  ],
+  lørdag:[
+    [{time:'07:30',name:'Frokost – karboladning',desc:'100g havregrøt, 1 banan, 1 ss peanøttsmør, 2 dl melk. Fyller glykogenet.',kcal:560,p:20,k:80,f:14},{time:'10:00',name:'Under/etter løp',desc:'Underveis (>60 min): 1 banan. Etter: 30g proteinpulver innen 30 min.',kcal:200,p:24,k:28,f:2},{time:'13:00',name:'Lunsj – hjemmeburger',desc:'150g karbonadedeig, fullkornsbrød, salat, tomat, løk, sennep + rømme. Fortjent!',kcal:560,p:40,k:44,f:18},{time:'16:00',name:'Snack',desc:'2 riskaker + avokado + 50g spekeskinke.',kcal:240,p:14,k:22,f:10},{time:'19:00',name:'Middag – pizza hjemme',desc:'Fullkornsbunn, tomatsaus, 100g kylling, paprika, 50g mozzarella, spinat.',kcal:620,p:44,k:58,f:18},KV1],
+    [{time:'07:30',name:'Frokost – karboladning',desc:'2 skiver rugbrød, 2 egg (kokt), banan, 200g gresk yoghurt med honning.',kcal:560,p:32,k:72,f:12},{time:'10:00',name:'Under/etter løp',desc:'Underveis: sportsgel eller banan. Etter: 30g proteinpulver.',kcal:200,p:24,k:28,f:2},{time:'13:00',name:'Lunsj – wraps',desc:'2 fullkornswraps med 150g kylling, guacamole, salat, tomat og rød salsa.',kcal:580,p:42,k:52,f:16},{time:'16:00',name:'Snack',desc:'30g nøttemiks + 1 eple.',kcal:210,p:6,k:24,f:12},{time:'19:00',name:'Middag – laks & wok',desc:'180g laks, wok med pak choi, paprika, ingefær, sesamolje, 120g jasminris.',kcal:580,p:42,k:52,f:18},KV2],
+    [{time:'07:30',name:'Frokost – karboladning',desc:'Smoothie: 2 bananer, 200g yoghurt, 30g proteinpulver, 2 dl melk, havregryn.',kcal:590,p:36,k:78,f:10},{time:'10:00',name:'Under/etter løp',desc:'Underveis: banan. Etter: proteinpulver innen 30 min.',kcal:200,p:24,k:28,f:2},{time:'13:00',name:'Lunsj – pasta salat',desc:'150g fullkornspasta, 150g kylling, soltørkede tomater, oliven, ruccola, parmesan.',kcal:570,p:44,k:52,f:14},{time:'16:00',name:'Snack',desc:'200g cottage cheese + bær.',kcal:180,p:24,k:14,f:4},{time:'19:00',name:'Middag – biff & potet',desc:'200g flatbiff, ovnsbakte poteter (med rosmarin og hvitløk), blandet salat.',kcal:600,p:44,k:52,f:18},KV1],
+    [{time:'07:30',name:'Frokost – karboladning',desc:'4 pannekaker (havre), bær og honning, 200g gresk yoghurt. Tradisjonsrik oppladning.',kcal:560,p:26,k:80,f:12},{time:'10:00',name:'Under/etter løp',desc:'Banan underveis. Proteinpulver etter.',kcal:200,p:24,k:28,f:2},{time:'13:00',name:'Lunsj – sushipoke bowl',desc:'150g laks (rå eller røkt), 120g sushiris, edamame, agurk, avokado, sesamfrø, soyasaus.',kcal:560,p:38,k:54,f:16},{time:'16:00',name:'Snack',desc:'2 riskaker + 2 ss peanøttsmør.',kcal:220,p:7,k:26,f:10},{time:'19:00',name:'Middag – kylling & chorizo',desc:'150g kylling + 60g chorizo, paprika, løk, kirsebærtomat, hvitløk, 100g couscous.',kcal:590,p:44,k:44,f:20},KV2],
+  ],
+  søndag:[
+    [FR2,{time:'12:00',name:'Lunsj – lapskaus',desc:'150g svinekjøtt, potet, gulrot, sellerirot, løk i buljong.',kcal:480,p:34,k:42,f:14},{time:'15:00',name:'Snack',desc:'30g nøttemiks + 1 appelsin.',kcal:220,p:6,k:22,f:12},{time:'18:30',name:'Middag – pasta bolognese',desc:'120g fullkornspasta, 150g magert kjøttdeig, tomatsaus, parmesan.',kcal:580,p:40,k:58,f:16},KV1],
+    [FR1,{time:'12:00',name:'Lunsj – eggerøre & bacon',desc:'3 egg (scrambled), 3 skiver kalkun-bacon, rugbrød, tomat. Søndagsfrokost.',kcal:500,p:36,k:34,f:22},{time:'15:00',name:'Snack',desc:'200g gresk yoghurt + bær + granola (30g).',kcal:280,p:16,k:36,f:6},{time:'18:30',name:'Middag – ovnsbakt kylling hel',desc:'200g kyllinglår, ovnsbakt med hvitløk og sitron, rotgrønnsaker, 100g ris.',kcal:560,p:44,k:44,f:16},KV2],
+    [FR3,{time:'12:00',name:'Lunsj – tomatsupe',desc:'Hjemmelaget tomatsupe med 2 skiver rugbrød og 30g fetaost.',kcal:380,p:18,k:44,f:12},{time:'15:00',name:'Snack',desc:'2 hardkokte egg + agurk + 1 neve nøtter.',kcal:230,p:16,k:6,f:16},{time:'18:30',name:'Middag – svinekjøtt & eple',desc:'180g svinefilet, eple- og løksaus, 200g potet, rødkål.',kcal:540,p:38,k:46,f:14},KV1],
+    [FR4,{time:'12:00',name:'Lunsj – quesadilla',desc:'2 fullkorns-tortilla, 100g kylling, paprika, 40g cheddar, salsa og rømme.',kcal:520,p:36,k:44,f:18},{time:'15:00',name:'Snack',desc:'1 banan + 25g mandler.',kcal:200,p:6,k:26,f:10},{time:'18:30',name:'Middag – fiskekaker',desc:'150g fiskekaker (hjemmelaget av torsk), kokt potet, ertestuving, gulrot.',kcal:500,p:36,k:48,f:14},KV2],
+  ],
+};
+
+const TIPS=[
+  {i:'🥚',t:'Egg',d:'6g protein per stk. Kok en batch søndag – klare til lunsj og snack.'},
+  {i:'🐔',t:'Kylling',d:'31g protein per 100g. Stek i batch, variér krydder.'},
+  {i:'🫙',t:'Kesam/yoghurt',d:'Kaseinprotein over natten. Ikke hopp over kveldsmaten.'},
+  {i:'🐟',t:'Fisk',d:'Omega-3 demper betennelse og bedrer restitusjon.'},
+  {i:'🥦',t:'Fyll halvplaten',d:'Grønnsaker = masse mat for få kalorier. Aldri sulten.'},
+  {i:'💧',t:'3–4 L vann',d:'1 glass vann før hvert måltid. Reduserer sultfølelse.'},
+];
+
+// ═══════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════
+const S={
+  g:(k,d=null)=>{try{const v=localStorage.getItem(k);return v!=null?JSON.parse(v):d}catch{return d}},
+  s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+const getLog=()=>S.g('s26_wlog',[]);
+const setLog=l=>S.s('s26_wlog',l);
+const getLifts=()=>S.g('s26_lifts',{});
+const setLifts=l=>S.s('s26_lifts',l);
+const getDone=()=>S.g('s26_done',{});
+const setDone=d=>S.s('s26_done',d);
+
+// ═══════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════
+function todayStr(){return new Date().toISOString().split('T')[0];}
+function todayDay(){return ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'][new Date().getDay()];}
+function getMonday(){const d=new Date();const day=d.getDay()||7;d.setDate(d.getDate()-day+1);return d;}
+function weekKey(){return getMonday().toISOString().split('T')[0];}
+function cw(){const l=getLog();return l.length?l[l.length-1].weight:START;}
+function fmt(n){return n.toFixed(1).replace('.',',');}
+function fmtD(s){return new Date(s+'T12:00').toLocaleDateString('no',{weekday:'short',day:'numeric',month:'short'});}
+
+// Which week of the 4-week rotation are we in?
+function weekIndex(){
+  const ms=getMonday()-START_DATE;
+  const weeks=Math.floor(ms/604800000);
+  return ((weeks%4)+4)%4;
+}
+
+// ═══════════════════════════════════
+// COUNTDOWN
+// ═══════════════════════════════════
+function updateCD(){
+  const diff=DEADLINE-new Date();
+  if(diff<=0){['cd-d','cd-h','cd-m'].forEach(id=>document.getElementById(id).textContent='0');return;}
+  document.getElementById('cd-d').textContent=Math.floor(diff/86400000);
+  document.getElementById('cd-h').textContent=Math.floor(diff%86400000/3600000);
+  document.getElementById('cd-m').textContent=Math.floor(diff%3600000/60000);
+}
+
+// ═══════════════════════════════════
+// GREETING
+// ═══════════════════════════════════
+function setGreeting(){
+  const h=new Date().getHours();
+  const msgs=[
+    [4,10,'God morgen!'],
+    [10,12,'God formiddag!'],
+    [12,14,'God middag!'],
+    [14,18,'God ettermiddag!'],
+    [18,22,'God kveld!'],
+    [22,28,'God natt!'],
+  ];
+  const now=h<4?h+24:h;
+  const [,, msg]=msgs.find(([a,b])=>now>=a&&now<b)||[0,0,'Hei!'];
+  const days=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+  document.getElementById('g-time').textContent=new Date().toLocaleDateString('no',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('g-msg').textContent=msg;
+}
+
+// ═══════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════
+let cur='hjem';
+const BUILD={hjem:buildHjem,trening:buildTrening,kosthold:buildKosthold,progresjon:buildProgresjon};
+function go(name,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('s-'+name).classList.add('active');
+  btn.classList.add('on');
+  document.getElementById('s-'+name).scrollTop=0;
+  cur=name;BUILD[name]();
+}
+
+// ═══════════════════════════════════
+// HJEM
+// ═══════════════════════════════════
+function buildHjem(){
+  setGreeting();updateCD();
+  const w=cw();const lost=START-w;const pct=Math.max(0,Math.min(100,(lost/(START-GOAL))*100));
+  document.getElementById('h-cw').textContent=fmt(w)+' kg';
+  document.getElementById('h-left').textContent=fmt(Math.max(0,w-GOAL));
+  document.getElementById('h-pct').textContent=pct.toFixed(0)+'%';
+  document.getElementById('h-bar').style.width=pct+'%';
+  document.getElementById('qs-w').textContent=fmt(w);
+  document.getElementById('qs-l').textContent=fmt(Math.max(0,w-GOAL));
+  document.getElementById('di').value=todayStr();
+  buildWeekStrip();buildTodayCard();
+}
+
+function buildWeekStrip(){
+  const strip=document.getElementById('week-strip');
+  const today=todayDay();const wk=weekKey();const done=getDone();
+  strip.innerHTML='';
+  DAYS.forEach((d,i)=>{
+    const key=wk+'-'+d;const isDone=done[key];const isToday=d===today;const isTrain=TRAIN.includes(d);
+    const el=document.createElement('div');
+    el.className='wday'+(isToday?' today-d':'')+(isDone?' done-d':'');
+    el.innerHTML=`<div class="wday-lbl">${SHORT[d]}</div><div class="wday-ico">${isTrain?(isDone?'✅':ICONS[d]):ICONS[d]}</div>`;
+    if(isTrain){el.onclick=()=>{const dd=getDone();dd[key]=!dd[key];if(!dd[key])delete dd[key];setDone(dd);buildWeekStrip();};}
+    strip.appendChild(el);
+  });
+}
+
+function buildTodayCard(){
+  const dn=todayDay();const wo=WO[dn];const isRest=!TRAIN.includes(dn);
+  let h=`<div class="today-top"><div class="today-top-name">${dn.charAt(0).toUpperCase()+dn.slice(1)}</div><span class="pill ${DPILL[dn]}">${DTYPE[dn]}</span></div><div class="today-body"><div class="today-workout">${wo.name}</div>`;
+  if(isRest){h+=`<div style="font-size:13px;color:var(--text2)">Hviledag — aktiv restitusjon, lett gange eller full hvile. God søvn er halve jobben.</div>`;}
+  else{
+    h+=`<div class="ex-prev-list">`;
+    wo.ex.slice(0,3).forEach(e=>{h+=`<div class="ex-prev-row"><span>${e.name}</span><span style="color:var(--text3);font-size:12px">${e.sets}</span></div>`;});
+    if(wo.ex.length>3)h+=`<div style="font-size:12px;color:var(--blue);padding-top:3px">+${wo.ex.length-3} øvelser →</div>`;
+    h+=`</div><button onclick="go('trening',document.querySelectorAll('.nb')[1])" class="btn-outline" style="width:100%;margin-top:12px;font-size:12px">Se full økt og logg løft →</button>`;
+  }
+  document.getElementById('today-card').innerHTML=h+'</div>';
+}
+
+// ═══════════════════════════════════
+// WEIGHT LOG
+// ═══════════════════════════════════
+function logW(){
+  const v=parseFloat(document.getElementById('wi').value);
+  const d=document.getElementById('di').value;
+  if(!v||v<80||v>130||!d){alert('Fyll inn gyldig vekt og dato.');return;}
+  const log=getLog();const idx=log.findIndex(e=>e.date===d);
+  if(idx>=0)log[idx].weight=v;else log.push({date:d,weight:v});
+  log.sort((a,b)=>a.date.localeCompare(b.date));
+  setLog(log);document.getElementById('wi').value='';
+  buildHjem();if(cur==='progresjon')buildProgresjon();
+}
+function clearLog(){if(confirm('Slett all vektlogg?')){setLog([]);buildHjem();buildProgresjon();}}
+
+// ═══════════════════════════════════
+// TRENING
+// ═══════════════════════════════════
+function buildTrening(){
+  const list=document.getElementById('workout-list');list.innerHTML='';
+  const dn=todayDay();
+  DAYS.forEach(day=>{
+    const wo=WO[day];const isToday=day===dn;
+    const el=document.createElement('div');
+    el.className='day-block'+(isToday?' open':'');
+    el.innerHTML=`
+      <div class="day-hd" onclick="this.parentElement.classList.toggle('open')">
+        <div class="day-hd-l">
+          <div class="day-tag">${day.toUpperCase()}${isToday?' · I DAG':''}</div>
+          <div class="day-nm">${wo.name}</div>
+          <span class="pill ${wo.pill}">${DTYPE[day]}</span>
+        </div>
+        <div class="day-hd-r"><div class="day-dur">${wo.dur}</div><div class="chev">▾</div></div>
+      </div>
+      <div class="day-bd">${buildExHTML(day,wo)}</div>`;
+    list.appendChild(el);
+  });
+
+  // interval blocks
+  const iv=document.getElementById('iv-blocks');iv.innerHTML='';
+  [{p:17,bg:'#fca5a5',l:'Oppv.'},{p:8,bg:'#f0aa40',l:'Hard'},{p:4.5,bg:'#e8e4de',l:''},{p:8,bg:'#f0aa40',l:'Hard'},{p:4.5,bg:'#e8e4de',l:''},{p:8,bg:'#f0aa40',l:'Hard'},{p:4.5,bg:'#e8e4de',l:''},{p:8,bg:'#f0aa40',l:'Hard'},{p:4.5,bg:'#e8e4de',l:''},{p:8,bg:'#f0aa40',l:'Hard'},{p:4.5,bg:'#e8e4de',l:''},{p:8,bg:'#f0aa40',l:'Hard'},{p:9,bg:'#bfdbfe',l:'Nedkj.'}].forEach(s=>{
+    const b=document.createElement('div');b.className='iv-b';
+    b.style.cssText=`flex:${s.p};background:${s.bg};color:${s.p>7?'#1a1814':'transparent'}`;
+    b.textContent=s.l;iv.appendChild(b);
+  });
+
+  document.getElementById('lt-card').innerHTML=`<div style="font-size:13px;color:var(--text2);line-height:1.85">
+    <strong style="color:var(--text)">Alltid samtaletempo</strong> — 60–65% makspuls. Du skal klare å snakke i hele setninger.<br><br>
+    <span style="color:var(--amber)">Uke 1–2</span> · Jogg/gange-intervaller · ~55 min<br>
+    <span style="color:var(--amber)">Uke 3–4</span> · Kontinuerlig jogg · 45–60 min<br>
+    <span style="color:var(--amber)">Uke 5–6</span> · Langtur · 60–75 min<br>
+    <span style="color:var(--amber)">Uke 7</span> · Topp · 75–90 min<br>
+    <span style="color:var(--amber)">Uke 8</span> · Tapering · 40–50 min mot 3. juli</div>`;
+}
+
+function buildExHTML(day,wo){
+  const lifts=getLifts();let html='';
+  wo.ex.forEach(ex=>{
+    const key=day+'-'+ex.id;
+    const history=lifts[key]||[];
+    const last=history.length?history[history.length-1]:null;
+    const showLog=LOGGABLE.includes(ex.id);
+    const prevHtml=last?`<div class="ex-prev">Forrige ${last.date}: <strong>${last.sets.map(s=>`${s.kg}kg×${s.reps}`).join(' / ')}</strong></div>`:'';
+    const setsHtml=last?`<div class="set-list">${last.sets.map((s,i)=>`<div class="set-row"><strong>Sett ${i+1}</strong><span>${s.kg} kg × ${s.reps} reps</span></div>`).join('')}</div>`:'';
+    html+=`<div class="ex-item">
+      <div class="ex-nm">${ex.name}</div>
+      <div class="ex-sets">${ex.sets}</div>
+      <div class="ex-tip">${ex.tip}</div>
+      ${prevHtml}
+      ${showLog?`
+        <button class="log-btn" onclick="toggleLift('${key}')">+ Logg løft</button>
+        <div class="lift-form" id="lf-${key}">
+          <div class="lift-form-title">LOGG SETT</div>
+          <div class="lift-row">
+            <div><label>kg</label><input type="number" id="kg-${key}" placeholder="0" step="0.5" inputmode="decimal"></div>
+            <div><label>reps</label><input type="number" id="rp-${key}" placeholder="0" step="1" inputmode="numeric"></div>
+            <button class="btn btn-sm" onclick="addSet('${key}')">+</button>
+            <button class="btn-outline btn-sm" onclick="saveLift('${key}')">Lagre</button>
+          </div>
+          <div id="sl-${key}">${setsHtml}</div>
+        </div>`:''}</div>`;
+  });
+  return html;
+}
+
+let tempSets={};
+function toggleLift(key){
+  const f=document.getElementById('lf-'+key);if(!f)return;
+  f.classList.toggle('open');if(!tempSets[key])tempSets[key]=[];
+}
+function addSet(key){
+  const kg=parseFloat(document.getElementById('kg-'+key).value);
+  const reps=parseInt(document.getElementById('rp-'+key).value);
+  if(!kg||!reps){alert('Fyll inn kg og reps');return;}
+  if(!tempSets[key])tempSets[key]=[];
+  tempSets[key].push({kg,reps});
+  document.getElementById('sl-'+key).innerHTML=`<div class="set-list">${tempSets[key].map((s,i)=>`<div class="set-row"><strong>Sett ${i+1}</strong><span>${s.kg} kg × ${s.reps} reps</span></div>`).join('')}</div>`;
+  document.getElementById('kg-'+key).value='';
+  document.getElementById('rp-'+key).value='';
+}
+function saveLift(key){
+  if(!tempSets[key]||!tempSets[key].length){alert('Legg til minst ett sett.');return;}
+  const lifts=getLifts();if(!lifts[key])lifts[key]=[];
+  lifts[key].push({date:todayStr(),sets:[...tempSets[key]]});
+  if(lifts[key].length>12)lifts[key]=lifts[key].slice(-12);
+  setLifts(lifts);tempSets[key]=[];
+  document.getElementById('lf-'+key).classList.remove('open');
+  buildTrening();
+}
+
+// ═══════════════════════════════════
+// KOSTHOLD
+// ═══════════════════════════════════
+let selDay=todayDay();
+function buildKosthold(){
+  buildDayTabs();renderMeals();
+  document.getElementById('tips-grid').innerHTML=TIPS.map(t=>`<div class="tip-c"><div class="tip-ico">${t.i}</div><div class="tip-t">${t.t}</div><div class="tip-d">${t.d}</div></div>`).join('');
+}
+function buildDayTabs(){
+  document.getElementById('day-tabs').innerHTML=DAYS.map(d=>`
+    <button onclick="selDay='${d}';buildDayTabs();renderMeals()" class="dtab${d===selDay?' sel':''}">
+      ${SHORT[d]}<span>${TRAIN.includes(d)?'💪':'·'}</span>
+    </button>`).join('');
+}
+function renderMeals(){
+  const wi=weekIndex();
+  const meals=(MEAL_PLANS[selDay]||[[]])[wi]||[];
+  const totP=meals.reduce((a,m)=>a+m.p,0);
+  const totK=meals.reduce((a,m)=>a+m.k,0);
+  const totF=meals.reduce((a,m)=>a+m.f,0);
+  const totKcal=meals.reduce((a,m)=>a+m.kcal,0);
+  document.getElementById('k-day-label').textContent=`${selDay.toUpperCase()} · UKE ${wi+1} AV 4`;
+  document.getElementById('mb-p').textContent=`P: ${totP}g`;
+  document.getElementById('mb-k').textContent=`K: ${totK}g`;
+  document.getElementById('mb-f').textContent=`F: ${totF}g`;
+  document.getElementById('mb-kcal').textContent=`${totKcal} kcal`;
+  document.getElementById('ms-p').style.flex=totP*4;
+  document.getElementById('ms-k').style.flex=totK*4;
+  document.getElementById('ms-f').style.flex=totF*9;
+  document.getElementById('meal-list').innerHTML=meals.map(m=>`
+    <div class="meal-block" onclick="this.classList.toggle('open')">
+      <div class="meal-hd">
+        <div class="meal-time">${m.time}</div>
+        <div class="meal-info">
+          <div class="meal-nm">${m.name}</div>
+          <div class="meal-mac">P: ${m.p}g · K: ${m.k}g · F: ${m.f}g</div>
+        </div>
+        <div class="meal-kcal">${m.kcal}</div>
+      </div>
+      <div class="meal-body">
+        <div class="meal-desc">${m.desc}</div>
+        <div class="meal-macros-row">
+          <div class="mm"><div class="mm-val" style="color:#2563eb">${m.p}g</div><div class="mm-lbl">Protein</div></div>
+          <div class="mm"><div class="mm-val" style="color:#c2710c">${m.k}g</div><div class="mm-lbl">Karbo</div></div>
+          <div class="mm"><div class="mm-val" style="color:#2d7a5a">${m.f}g</div><div class="mm-lbl">Fett</div></div>
+          <div class="mm"><div class="mm-val" style="color:var(--blue)">${m.kcal}</div><div class="mm-lbl">kcal</div></div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════
+// PROGRESJON
+// ═══════════════════════════════════
+let wChart=null;
+function buildProgresjon(){
+  const log=getLog();const w=cw();
+  const lost=+(START-w).toFixed(1);const left=+(w-GOAL).toFixed(1);
+  document.getElementById('pg-cw').textContent=fmt(w);
+  document.getElementById('pg-lost').textContent=fmt(lost);
+  document.getElementById('pg-left').textContent=fmt(left);
+  if(log.length>=2){
+    const days=(new Date(log[log.length-1].date)-new Date(log[0].date))/86400000||1;
+    document.getElementById('pg-pace').textContent=fmt((log[0].weight-log[log.length-1].weight)/(days/7));
+  } else document.getElementById('pg-pace').textContent='—';
+  buildChart(log);buildMilestones(w);
+  const ll=document.getElementById('log-list');
+  if(!log.length){ll.innerHTML='<div style="font-size:13px;color:var(--text3)">Ingen vekt logget ennå.</div>';return;}
+  const rev=[...log].reverse();
+  ll.innerHTML=rev.map((e,i)=>{
+    const prev=rev[i+1];const diff=prev?(e.weight-prev.weight).toFixed(1):null;
+    const cls=diff===null?'':+diff<0?'delta-dn':'delta-up';
+    const str=diff===null?'—':(+diff<0?'':'+')+( +diff).toFixed(1).replace('.',',')+' kg';
+    return `<div class="log-row">
+      <div><div class="lr-date">${fmtD(e.date)}</div><div class="lr-delta ${cls}" style="margin-top:2px">${str}</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="lr-w">${fmt(e.weight)}</div>
+        <button class="btn-del" onclick="delLog('${e.date}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function delLog(date){setLog(getLog().filter(e=>e.date!==date));buildProgresjon();buildHjem();}
+
+function buildChart(log){
+  const ctx=document.getElementById('wChart').getContext('2d');
+  if(wChart){wChart.destroy();wChart=null;}
+  const pts=[{date:START_DATE.toISOString().split('T')[0],weight:START},...log];
+  const labels=pts.map(p=>new Date(p.date+'T12:00').toLocaleDateString('no',{day:'numeric',month:'short'}));
+  const actual=pts.map(p=>p.weight);
+  const target=pts.map(p=>{const d=Math.round((new Date(p.date+'T12:00')-START_DATE)/86400000);return +(START-DAILY*Math.max(0,d)).toFixed(1);});
+  const all=[...actual,...target];const yMin=Math.floor(Math.min(...all))-1;const yMax=Math.ceil(Math.max(...all))+1;
+  wChart=new Chart(ctx,{type:'line',data:{labels,datasets:[
+    {label:'Din vekt',data:actual,borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,0.06)',borderWidth:2.5,pointBackgroundColor:'#2563eb',pointRadius:5,pointHoverRadius:7,tension:0.3,fill:true},
+    {label:'Målkurve',data:target,borderColor:'#d1d5db',borderWidth:1.5,borderDash:[5,5],pointRadius:0,tension:0.3},
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#fff',titleColor:'#1a1814',bodyColor:'#6b6560',borderColor:'#e2ddd8',borderWidth:1,callbacks:{label:c=>`${c.dataset.label}: ${c.raw} kg`}}},
+    scales:{
+      y:{min:yMin,max:yMax,ticks:{color:'#a09b95',font:{size:10},callback:v=>v+' kg'},grid:{color:'rgba(0,0,0,0.04)'},border:{color:'transparent'}},
+      x:{ticks:{color:'#a09b95',font:{size:10},maxRotation:35,autoSkip:false},grid:{display:false},border:{color:'transparent'}}
+    }}});
+}
+
+function buildMilestones(w){
+  const ms=[];
+  for(let i=1;i<=12;i++){
+    const d=new Date(START_DATE);d.setDate(d.getDate()+i*7);
+    const t=+(START-DAILY*i*7).toFixed(1);if(t<GOAL)break;
+    ms.push({week:i,target:t,date:d});
+  }
+  document.getElementById('milestone-list').innerHTML=ms.map(m=>`
+    <div class="ms-row${w<=m.target?' hit':''}">
+      <div>
+        <div class="ms-wk">Uke ${m.week} · ${m.date.toLocaleDateString('no',{day:'numeric',month:'short'})}</div>
+        <div class="ms-kg">${m.target.toFixed(1).replace('.',',')} kg</div>
+        <div class="ms-desc">${(START-m.target).toFixed(1)} kg tapt totalt</div>
+      </div>
+      <div style="font-size:22px">${w<=m.target?'✅':'⭕'}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+document.getElementById('di').value=todayStr();
+setInterval(updateCD,30000);
+buildHjem();buildTrening();buildKosthold();buildProgresjon();
+</script>
+</body>
+</html>
